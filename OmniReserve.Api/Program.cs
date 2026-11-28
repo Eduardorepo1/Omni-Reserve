@@ -21,6 +21,23 @@ builder.Services.AddStackExchangeRedisCache(options =>
         builder.Configuration.GetConnectionString("RedisConnection");
 });
 
+// HealthChecks para PostgreSQL y Redis
+var connectionString =
+    builder.Configuration.GetConnectionString("OmniReserveDb");
+
+var redisConnectionString =
+    builder.Configuration.GetConnectionString("RedisConnection");
+
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString!,
+        name: "postgres_db",
+        tags: new[] { "db", "sql" })
+    .AddRedis(
+        redisConnectionString!,
+        name: "redis_cache",
+        tags: new[] { "cache", "redis" });
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -115,6 +132,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Endpoint para consultar el estado de PostgreSQL y Redis
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = HealthChecks.UI.Client.UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
 
