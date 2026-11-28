@@ -1,52 +1,7 @@
 services:
-
-  # Base de datos PostgreSQL
-  db:
-    image: postgres:15-alpine
-    container_name: omnireserve-db
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5433:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  # Caché Redis
   redis:
-    image: redis:7-alpine
+    image: redis:alpine
     container_name: omnireserve-redis
     ports:
       - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     restart: unless-stopped
-
-  # API de OmniReserve
-  api:
-    image: omnireserve-api:1.0
-    container_name: omnireserve-api
-    ports:
-      - "8080:8080"
-    environment:
-      ConnectionStrings__OmniReserveDb: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
-      ConnectionStrings__RedisConnection: "redis:6379"
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-
-volumes:
-  postgres_data:
