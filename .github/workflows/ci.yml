@@ -1,0 +1,38 @@
+name: OmniReserve CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Descargar el código del repositorio
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Instalar .NET 10
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # 3. Restaurar dependencias
+      - name: Restore dependencies
+        run: dotnet restore OmniReserve.sln
+
+      # 4. Compilar la solución
+      - name: Build solution
+        run: dotnet build OmniReserve.sln --no-restore --configuration Release
+
+      # 5. Ejecutar pruebas unitarias y de integración
+      - name: Run tests
+        run: dotnet test OmniReserve.sln --no-build --configuration Release
