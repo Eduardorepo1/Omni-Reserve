@@ -20,7 +20,7 @@ public class RoomsControllerTests : IClassFixture<OmniReserveWebApplicationFacto
         var response = await _client.GetAsync("/api/rooms");
 
         // Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
